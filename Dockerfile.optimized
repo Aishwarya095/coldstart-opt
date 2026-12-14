@@ -1,0 +1,12 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install Flask, OpenCV (headless), and numpy in a single layer with no cache to keep the image optimized
+RUN pip install --no-cache-dir flask opencv-python-headless numpy
+
+# Copy only the application file
+COPY app.py .
+
+# Run the application
+CMD ["python3", "app.py"]

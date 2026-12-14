@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: knative-serving-pods
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  namespaceSelector:
+    matchNames:
+    - knative-serving
+  selector:
+    matchExpressions:
+    - key: app
+      operator: In
+      values:
+      - activator
+      - autoscaler
+      - controller
+      - webhook
+  podMetricsEndpoints:
+  - port: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: knative-revision-pods
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  namespaceSelector:
+    any: true
+  selector:
+    matchExpressions:
+    - key: serving.knative.dev/revision
+      operator: Exists
+  podMetricsEndpoints:
+  - port: http-autometric
+  - port: http-usermetric

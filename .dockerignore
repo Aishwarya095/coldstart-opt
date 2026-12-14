@@ -1,0 +1,32 @@
+# Ignore Kubernetes and Minikube files
+.minikube
+.kube
+minikube-linux-amd64
+
+# Ignore IDE and cache files
+.cache
+.config
+.local
+.antigravitycli
+.gemini
+
+# Ignore Helm and scripts
+helm
+helm-tar.tar.gz
+get_helm.sh
+*.tar.gz
+*.log
+
+# Ignore git
+.git
+
+# Ignore standard user directories & snap
+snap
+Desktop
+Documents
+Downloads
+Music
+Pictures
+Public
+Templates
+Videos

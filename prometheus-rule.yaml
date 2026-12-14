@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: knative-custom-rules
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+  - name: knative-performance-rules
+    rules:
+    - record: flask_pods_active
+      expr: sum(kube_pod_status_phase{namespace="default", phase="Running"}) or on() vector(0)
+      labels:
+        project: coldstart-optimization
+
+    - record: flask_request_rate
+      expr: sum(rate(revision_app_request_count[1m])) or on() vector(0)
+      labels:
+        project: coldstart-optimization
+
+    - record: flask_average_latency_ms
+      expr: ((sum(rate(revision_app_request_latencies_sum[1m])) / sum(rate(revision_app_request_latencies_count[1m]))) * 1000) > 0 or on() vector(0)
+      labels:
+        project: coldstart-optimization
+
+    - record: flask_cpu_usage_cores
+      expr: sum(rate(container_cpu_usage_seconds_total{namespace="default"}[1m])) or on() vector(0)
+      labels:
+        project: coldstart-optimization
+
+    - alert: FlaskHighLatencyAlert
+      expr: flask_average_latency_ms > 500
+      for: 10s
+      labels:
+        severity: warning
+        project: coldstart-optimization
+      annotations:
+        summary: "High Flask response latency detected"
+        description: "Average latency of the Flask application is {{ $value }} ms, which exceeds the threshold of 500 ms."

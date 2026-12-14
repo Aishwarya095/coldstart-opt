@@ -1,0 +1,55 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: knative-serving-pods
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  scrapeInterval: 5s
+  scrapeTimeout: 4s
+  fallbackScrapeProtocol: PrometheusText0.0.4
+  kubernetesSDConfigs:
+  - role: Pod
+  relabelings:
+  # Only scrape pods in knative-serving namespace
+  - sourceLabels: [__meta_kubernetes_namespace]
+    action: keep
+    regex: knative-serving
+  # Only scrape pods with app label in activator, autoscaler, controller, webhook
+  - sourceLabels: [__meta_kubernetes_pod_label_app]
+    action: keep
+    regex: (activator|autoscaler|controller|webhook)
+  # Only scrape the metrics port (9090)
+  - sourceLabels: [__meta_kubernetes_pod_container_port_name]
+    action: keep
+    regex: metrics
+  # Set instance label to pod name
+  - sourceLabels: [__meta_kubernetes_pod_name]
+    targetLabel: instance
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: knative-revision-pods
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  scrapeInterval: 5s
+  scrapeTimeout: 4s
+  fallbackScrapeProtocol: PrometheusText0.0.4
+  kubernetesSDConfigs:
+  - role: Pod
+  relabelings:
+  # Only scrape pods that contain a Knative revision label
+  - sourceLabels: [__meta_kubernetes_pod_label_serving_knative_dev_revision]
+    action: keep
+    regex: .+
+  # Only scrape the auto-metric and user-metric ports on queue-proxy
+  - sourceLabels: [__meta_kubernetes_pod_container_port_name]
+    action: keep
+    regex: (http-autometric|http-usermetric)
+  # Set instance label to pod name
+  - sourceLabels: [__meta_kubernetes_pod_name]
+    targetLabel: instance
