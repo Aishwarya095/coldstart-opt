@@ -89,10 +89,10 @@ kubectl patch configmap config-autoscaler -n knative-serving --type merge \
 To run the load testing simulations specified in your architecture:
 ```bash
 # 1. Run Locust Traffic Generator (Web UI available at http://localhost:8089)
-locust -f locustfile.py --host=http://192.168.49.2:30113
+locust -f tests/locustfile.py --host=http://192.168.49.2:30113
 
 # 2. Run k6 Concurrency Benchmark (Ramping up to 500 concurrent users)
-k6 run load_test.js
+k6 run tests/load_test.js
 ```
 
 ---
@@ -134,7 +134,7 @@ From the results, we obtain the following key performance insights:
 ## 📊 4. Monitoring, Prometheus Rules & Grafana Dashboards
 
 ### 4.1 Automated Prometheus Rules (Custom Metrics & Alerts)
-To avoid typing complex, long PromQL queries in Prometheus and Grafana, we automated the provisioning of custom metrics using a **PrometheusRule** custom resource ([prometheus-rule.yaml](file:///home/aishwarya/prometheus-rule.yaml)). 
+To avoid typing complex, long PromQL queries in Prometheus and Grafana, we automated the provisioning of custom metrics using a **PrometheusRule** custom resource ([prometheus-rule.yaml](../k8s/monitoring/prometheus-rule.yaml)). 
 
 The custom recording and alerting rules registered in the Prometheus cluster are:
 
@@ -159,7 +159,7 @@ The custom recording and alerting rules registered in the Prometheus cluster are
 These rules are labeled with `release: prometheus` so that the Prometheus Operator automatically reconciles and loads them.
 
 ### 4.2 Grafana Performance Dashboard
-We also deployed a fully automated Grafana Dashboard ([grafana-dashboard.yaml](file:///home/aishwarya/grafana-dashboard.yaml)) via a Kubernetes `ConfigMap` labeled with `grafana_dashboard: "1"`. The Grafana dashboard utilizes these custom Prometheus recording rules to visualize real-time serverless performance:
+We also deployed a fully automated Grafana Dashboard ([grafana-dashboard.yaml](../k8s/monitoring/grafana-dashboard.yaml)) via a Kubernetes `ConfigMap` labeled with `grafana_dashboard: "1"`. The Grafana dashboard utilizes these custom Prometheus recording rules to visualize real-time serverless performance:
 * **Active Serverless Pods**: Displays the pod scaling count over time.
 * **Average Request Latency**: Graphing the client request latencies (ms).
 * **Serverless Container CPU Usage**: Graphs the CPU cores consumed by the application, showing a flat `0` line when unscaled and a sharp spike during cold start processing.
@@ -193,8 +193,8 @@ We also deployed a fully automated Grafana Dashboard ([grafana-dashboard.yaml](f
 3. **Step 3: Scaling to Zero Demonstration**:
    * Wait 25s without making requests. Run `kubectl get pods` showing 0 active pods.
 4. **Step 4: Explain Optimization**:
-   * Show `Dockerfile.optimized` and `.dockerignore`. Discuss how we reduced the image size from 1.19 GB to 363 MB.
+   * Show `app/python/Dockerfile.optimized` and `.dockerignore`. Discuss how we reduced the image size from 1.19 GB to 363 MB.
 5. **Step 5: Running the Interactive Demo**:
-   * Run `./demo_coldstart.sh` in the terminal. This prints the unscaled status (0 pods), triggers a cold start request (measuring response time), displays the scaled status (1 pod), and triggers a warm start request (instant response).
+   * Run `./scripts/demo_coldstart.sh` in the terminal. This prints the unscaled status (0 pods), triggers a cold start request (measuring response time), displays the scaled status (1 pod), and triggers a warm start request (instant response).
 6. **Step 6: Grafana Dashboard Walkthrough**:
-   * Run `./monitoring.sh` and open Grafana (`http://localhost:3000`). Show the visual transitions of active pods and request response latency.
+   * Run `./scripts/monitoring.sh` and open Grafana (`http://localhost:3000`). Show the visual transitions of active pods and request response latency.

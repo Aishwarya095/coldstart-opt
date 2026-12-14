@@ -4,4 +4,4 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
-what
+tests/assets/resized_output.jpg

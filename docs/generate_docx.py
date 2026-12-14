@@ -96,13 +96,13 @@ def create_report():
         ("Step 1: Clean State Demonstration", 
          "Run the cleanup script to empty your namespace and show a clean starting point:\nCommand: `./cleanup.sh`\nExplanation to Guide: 'Sir/Ma'am, this script removes all active pods and services, giving us a clean state.'"),
         ("Step 2: Automated Deployment", 
-         "Run the deployment script to compile and launch the optimized container:\nCommand: `./deploy.sh`\nExplanation to Guide: 'This automated script connects to Minikube's Docker daemon, builds our optimized Alpine image, registers it as ko.local/coldstart-app:latest, and deploys it.'"),
+         "Run the deployment script to compile and launch the optimized container:\nCommand: `./scripts/deploy.sh`\nExplanation to Guide: 'This automated script connects to Minikube's Docker daemon, builds our optimized image, registers it as ko.local/coldstart-app:latest, and deploys it.'"),
         ("Step 3: Verification of Scale-to-Zero", 
          "Wait 25 seconds without hitting the service, then run:\nCommand: `kubectl get pods`\nExplanation to Guide: 'Observe that the pod count has dropped to zero. Knative automatically shuts down containers during idle time to free CPU and RAM memory.'"),
         ("Step 4: Running Interactive Demo of Cold vs. Warm Start", 
-         "Execute the interactive demo script to see step-by-step scaling and latencies:\nCommand: `./demo_coldstart.sh`\nExplanation to Guide: 'This interactive script shows the pod status at zero, runs a curl command to trigger the Cold Start (measuring response time), checks the pod count which scales up to 1, and runs a second request to show the fast Warm Start.'"),
+         "Execute the interactive demo script to see step-by-step scaling and latencies:\nCommand: `./scripts/demo_coldstart.sh`\nExplanation to Guide: 'This interactive script shows the pod status at zero, runs a curl command to trigger the Cold Start (measuring response time), checks the pod count which scales up to 1, and runs a second request to show the fast Warm Start.'"),
         ("Step 5: Establishing Port-Forwarding for Monitoring", 
-         "Launch port-forwarding in a separate terminal tab:\nCommand: `./monitoring.sh`\nExplanation to Guide: 'This script forwards ports, letting us access Grafana at http://localhost:3000 and Prometheus at http://localhost:9090 from our browser. Note that we have automated the custom recording rules so they appear out-of-the-box in the Prometheus Rules tab!'" )
+         "Launch port-forwarding in a separate terminal tab:\nCommand: `./scripts/monitoring.sh`\nExplanation to Guide: 'This script forwards ports, letting us access Grafana at http://localhost:3000 and Prometheus at http://localhost:9090 from our browser. Note that we have automated the custom recording rules so they appear out-of-the-box in the Prometheus Rules tab!'" )
     ]
     
     for title, desc in steps:
@@ -234,16 +234,17 @@ def create_report():
         "Step 1: Introduction - Discuss serverless computing and the cold-start challenge in an image processing workload.",
         "Step 2: Architecture Show - Explain how Kourier, Activator, and Queue-proxy work in the cluster.",
         "Step 3: Scaling to Zero Demonstration - Wait 25s without making requests. Run 'kubectl get pods' showing 0 active pods.",
-        "Step 4: Explain Optimization - Show Dockerfile.optimized and .dockerignore. Discuss how we reduced the image size from 1.19 GB to 363 MB.",
-        "Step 5: Running the Interactive Demo - Run './demo_coldstart.sh' in the terminal. This prints the unscaled status (0 pods), triggers a cold start request by uploading an image (measuring response time), displays the scaled status (1 pod), and triggers a warm start request (instant response).",
-        "Step 6: Grafana Dashboard Walkthrough - Run './monitoring.sh' and open Grafana (http://localhost:3000). Show the visual transitions of active pods and request response latency using the pre-computed metrics."
+        "Step 4: Explain Optimization - Show app/python/Dockerfile.optimized and .dockerignore. Discuss how we reduced the image size from 1.19 GB to 363 MB.",
+        "Step 5: Running the Interactive Demo - Run './scripts/demo_coldstart.sh' in the terminal. This prints the unscaled status (0 pods), triggers a cold start request by uploading an image (measuring response time), displays the scaled status (1 pod), and triggers a warm start request (instant response).",
+        "Step 6: Grafana Dashboard Walkthrough - Run './scripts/monitoring.sh' and open Grafana (http://localhost:3000). Show the visual transitions of active pods and request response latency using the pre-computed metrics."
     ]
     
     for step in demo_steps:
         doc.add_paragraph(step, style='List Bullet')
 
     # Save document
-    doc.save("/home/aishwarya/coldstart-opt/report.docx")
-    print("report.docx created successfully!")
+    output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "report.docx")
+    doc.save(output_path)
+    print(f"{output_path} created successfully!")
 if __name__ == "__main__":
     create_report()

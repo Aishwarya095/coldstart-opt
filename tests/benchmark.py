@@ -6,7 +6,7 @@ import os
 
 URL = "http://192.168.49.2:30113"
 HEADERS = {"Host": "coldstart-service.default.example.com"}
-CSV_FILE = "/home/aishwarya/coldstart-opt/benchmark_results.csv"
+CSV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "benchmark_results.csv")
 
 def get_pod_count():
     try:

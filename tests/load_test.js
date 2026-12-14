@@ -2,7 +2,7 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 // Read the image file as a binary array
-const imageBin = open('/home/aishwarya/coldstart-opt/test_image.jpg', 'b');
+const imageBin = open('./assets/test_image.jpg', 'b');
 
 export const options = {
   stages: [

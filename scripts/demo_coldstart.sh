@@ -20,10 +20,13 @@ if [ -z "$MINIKUBE_IP" ]; then
   MINIKUBE_IP="192.168.49.2"
 fi
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
 URL="http://${MINIKUBE_IP}:30113/resize"
 HEADER_HOST="Host: coldstart-service.default.example.com"
-INPUT_IMG="/home/aishwarya/coldstart-opt/test_image.jpg"
-OUTPUT_IMG="/home/aishwarya/coldstart-opt/resized_output.jpg"
+INPUT_IMG="$REPO_ROOT/tests/assets/test_image.jpg"
+OUTPUT_IMG="$REPO_ROOT/tests/assets/resized_output.jpg"
 
 # Ensure output is clean
 rm -f "$OUTPUT_IMG"

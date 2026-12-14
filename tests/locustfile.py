@@ -8,7 +8,7 @@ class ServerlessUser(HttpUser):
     def on_start(self):
         # Set up routing host header and image payload path
         self.host_header = {"Host": "coldstart-service.default.example.com"}
-        self.image_path = "/home/aishwarya/coldstart-opt/test_image.jpg"
+        self.image_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "test_image.jpg")
         
         # Read the test image bytes into memory once on startup
         if os.path.exists(self.image_path):
